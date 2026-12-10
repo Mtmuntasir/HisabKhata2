@@ -1,0 +1,11 @@
+import Dexie,{type Table} from 'dexie';
+export type TxType='income'|'expense'|'transfer'|'withdrawal';
+export interface Transaction{id?:number;type:TxType;amount:number;categoryId:number;date:string;note:string;createdAt:string}
+export interface Category{id?:number;name:string;type:'income'|'expense'|'system';icon:string;color:string;isDefault:boolean}
+export interface Goal{id?:number;name:string;target:number;saved:number}
+class HisabDB extends Dexie{transactions!:Table<Transaction,number>;categories!:Table<Category,number>;goals!:Table<Goal,number>;settings!:Table<{key:string;value:unknown},string>;constructor(){super('HisabKhataDB');this.version(1).stores({transactions:'++id,type,date,categoryId,[date+type]',categories:'++id,type,name',goals:'++id,name',settings:'key'})}}
+export const db=new HisabDB();
+const seed:Category[]=[
+{name:'বেতন',type:'income',icon:'💼',color:'#22c55e',isDefault:true},{name:'ব্যবসা',type:'income',icon:'🏪',color:'#16a34a',isDefault:true},{name:'ভাতা/উপহার',type:'income',icon:'🎁',color:'#0891b2',isDefault:true},{name:'অন্যান্য আয়',type:'income',icon:'➕',color:'#64748b',isDefault:true},
+{name:'খাবার',type:'expense',icon:'🍔',color:'#f97316',isDefault:true},{name:'যাতায়াত',type:'expense',icon:'🚌',color:'#eab308',isDefault:true},{name:'কেনাকাটা',type:'expense',icon:'🛍️',color:'#ec4899',isDefault:true},{name:'শিক্ষা',type:'expense',icon:'📚',color:'#8b5cf6',isDefault:true},{name:'স্বাস্থ্য',type:'expense',icon:'💊',color:'#ef4444',isDefault:true},{name:'বিল ও ইন্টারনেট',type:'expense',icon:'📱',color:'#3b82f6',isDefault:true},{name:'বিনোদন',type:'expense',icon:'🎮',color:'#a855f7',isDefault:true},{name:'পরিবার',type:'expense',icon:'🏠',color:'#14b8a6',isDefault:true},{name:'অন্যান্য খরচ',type:'expense',icon:'🧾',color:'#64748b',isDefault:true},{name:'সঞ্চয়',type:'system',icon:'🐷',color:'#0d9488',isDefault:true}];
+export async function initializeDB(){if(await db.categories.count()===0)await db.categories.bulkAdd(seed);for(const [key,value] of [['openingCash',0],['openingSavings',0],['theme','dark'],['language','bn']] as const)if(!(await db.settings.get(key)))await db.settings.put({key,value})}

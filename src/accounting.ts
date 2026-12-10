@@ -1,0 +1,6 @@
+import type {Transaction} from './db';
+export function calculateBalances(rows:Transaction[],openingCash=0,openingSavings=0){let cash=openingCash,savings=openingSavings;for(const x of rows){if(x.type==='income')cash+=x.amount;else if(x.type==='expense')cash-=x.amount;else if(x.type==='transfer'){cash-=x.amount;savings+=x.amount}else{cash+=x.amount;savings-=x.amount}}return{cash,savings,total:cash+savings}}
+export function monthlyTotals(rows:Transaction[],month:string){const a=rows.filter(x=>x.date.startsWith(month));const sum=(type:string)=>a.filter(x=>x.type===type).reduce((s,x)=>s+x.amount,0);const income=sum('income'),expenses=sum('expense');return{income,expenses,net:income-expenses,deposits:sum('transfer'),withdrawals:sum('withdrawal'),savingsRate:income?(income-expenses)/income*100:0}}
+export const toPoisha=(v:string)=>Math.round(Number(v)*100);
+export const fromPoisha=(v:number)=>(v/100).toFixed(2);
+export const formatMoney=(v:number,lang='bn')=>new Intl.NumberFormat(lang==='bn'?'bn-BD':'en-BD',{minimumFractionDigits:2,maximumFractionDigits:2}).format(v/100)+' ৳';
